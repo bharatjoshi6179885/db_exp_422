@@ -2,6 +2,7 @@ import 'dart:math';
 
 import 'package:db_exp_422/add_note_page.dart';
 import 'package:db_exp_422/db_helper.dart';
+import 'package:db_exp_422/note_model.dart';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
@@ -13,7 +14,7 @@ class HomePage extends StatefulWidget {
 class _HomePageState extends State<HomePage> {
   DBHelper? dbHelper;
   String pageName = 'Home Page';
-  List<Map<String, dynamic>> mNotes = [];
+  List<NoteModel> mNotes = [];
   TextEditingController titleController = TextEditingController();
   TextEditingController descController = TextEditingController();
   DateFormat df = DateFormat.yMMMEd();
@@ -45,21 +46,19 @@ class _HomePageState extends State<HomePage> {
                         .primaries[Random().nextInt(Colors.primaries.length)],
                     child: ListTile(
                       leading: Text("${index + 1}"),
-                      title: Text(mNotes[index][DBHelper.columnNoteTitle]),
+                      title: Text(mNotes[index].title),
                       subtitle: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            mNotes[index][DBHelper.columnNoteDesc],
+                            mNotes[index].desc,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
                             df.format(
                               DateTime.fromMillisecondsSinceEpoch(
-                                int.parse(
-                                  mNotes[index][DBHelper.columnNoteCreatedAt],
-                                ),
+                                int.parse(mNotes[index].createdAt),
                               ),
                             ),
                           ),
@@ -76,13 +75,9 @@ class _HomePageState extends State<HomePage> {
                                   builder: (_) {
                                     return AddNotePage(
                                       isUpdate: true,
-                                      mId: mNotes[index][DBHelper.columnNoteId],
-                                      mTitle:
-                                          mNotes[index][DBHelper
-                                              .columnNoteTitle],
-                                      mDesc:
-                                          mNotes[index][DBHelper
-                                              .columnNoteDesc],
+                                      mId: mNotes[index].id!,
+                                      mTitle: mNotes[index].title,
+                                      mDesc: mNotes[index].desc,
                                     );
                                   },
                                 ),
@@ -100,7 +95,7 @@ class _HomePageState extends State<HomePage> {
                           IconButton(
                             onPressed: () async {
                               bool isDeleted = await dbHelper!.deleteNote(
-                                id: mNotes[index][DBHelper.columnNoteId],
+                                id: mNotes[index].id!,
                               );
                               if (isDeleted) {
                                 getAllNotes();
@@ -199,8 +194,12 @@ class _HomePageState extends State<HomePage> {
                     );
                   } else {
                     isAddedOrUpdated = await dbHelper!.insertNote(
-                      title: titleController.text,
-                      desc: descController.text,
+                      newNote: NoteModel(
+                        title: titleController.text,
+                        desc: descController.text,
+                        createdAt: DateTime.now().millisecondsSinceEpoch
+                            .toString(),
+                      ),
                     );
                   }
 

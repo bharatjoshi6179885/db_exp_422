@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:db_exp_422/note_model.dart';
 import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:sqflite/sqflite.dart';
@@ -48,23 +49,33 @@ class DBHelper {
   }
 
   /// insert
-  Future<bool> insertNote({required String title, required String desc}) async{
+  Future<bool> insertNote({required NoteModel newNote}) async{
 
     var db = await initDB();
 
-    int rowsEffected = await db.insert(noteTable, {
-      columnNoteTitle : title,
-      columnNoteDesc : desc,
-      columnNoteCreatedAt : DateTime.now().millisecondsSinceEpoch,
-    });
+    int rowsEffected = await db.insert(noteTable, newNote.toMap());
 
+
+    ///{
+    //       columnNoteTitle : title,
+    //       columnNoteDesc : desc,
+    //       columnNoteCreatedAt : DateTime.now().millisecondsSinceEpoch,
+    //     }
     return rowsEffected>0;
   }
   /// fetch
-  Future<List<Map<String, dynamic>>> fetchAllNotes() async{
+  Future<List<NoteModel>> fetchAllNotes() async{
     var db = await initDB();
-    
-    return await db.query(noteTable);
+    List<NoteModel> mNotes = [];
+    List<Map<String, dynamic>> allNotes = await db.query(noteTable);
+
+    for(int i = 0; i<=allNotes.length-1; i++){
+      Map<String, dynamic> eachMap = allNotes[i];
+      NoteModel eachModel = NoteModel.fromMap(eachMap);
+      mNotes.add(eachModel);
+    }
+
+    return mNotes;
   }
   /// update
   Future<bool> updateNote({required String title, required String desc, required int id}) async{

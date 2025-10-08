@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import 'db_helper.dart';
+import 'note_model.dart';
 
 class AddNotePage extends StatelessWidget {
   TextEditingController titleController = TextEditingController();
@@ -74,8 +75,11 @@ class AddNotePage extends StatelessWidget {
                       );
                     } else {
                       isAddedOrUpdated = await dbHelper!.insertNote(
-                        title: titleController.text,
-                        desc: descController.text,
+                        newNote: NoteModel(
+                          title: titleController.text,
+                          desc: descController.text,
+                          createdAt: DateTime.now().millisecondsSinceEpoch.toString(),
+                        ),
                       );
                     }
 
