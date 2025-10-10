@@ -1,9 +1,12 @@
 import 'dart:math';
 
 import 'package:db_exp_422/add_note_page.dart';
+import 'package:db_exp_422/cubit/note_cubit.dart';
+import 'package:db_exp_422/cubit/note_state.dart';
 import 'package:db_exp_422/db_helper.dart';
 import 'package:db_exp_422/note_model.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 class HomePage extends StatefulWidget {
@@ -12,7 +15,7 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  DBHelper? dbHelper;
+  //DBHelper? dbHelper;
   String pageName = 'Home Page';
   List<NoteModel> mNotes = [];
   TextEditingController titleController = TextEditingController();
@@ -22,108 +25,115 @@ class _HomePageState extends State<HomePage> {
   @override
   void initState() {
     super.initState();
-    dbHelper = DBHelper.instance;
-    getAllNotes();
+    context.read<NoteCubit>().fetchInitialNotes();
+    /*dbHelper = DBHelper.instance;*/
+    /*getAllNotes();*/
   }
 
-  getAllNotes() async {
+  /*getAllNotes() async {
     mNotes = await dbHelper!.fetchAllNotes();
     setState(() {});
-  }
+  }*/
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(pageName)),
-      body: mNotes.isNotEmpty
-          ? Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 8.0),
-              child: ListView.builder(
-                itemCount: mNotes.length,
-                itemBuilder: (_, index) {
-                  return Card(
-                    color: Colors
-                        .primaries[Random().nextInt(Colors.primaries.length)],
-                    child: ListTile(
-                      leading: Text("${index + 1}"),
-                      title: Text(mNotes[index].title),
-                      subtitle: Column(
+      body: BlocBuilder<NoteCubit, NoteState>(
+        builder: (context, state) {
+          mNotes = state.mNotes;
+          return mNotes.isNotEmpty
+              ? Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 8.0),
+                  child: ListView.builder(
+                    itemCount: mNotes.length,
+                    itemBuilder: (_, index) {
+                      return Card(
+                        color: Colors
+                            .primaries[Random().nextInt(Colors.primaries.length)],
+                        child: ListTile(
+                          leading: Text("${index + 1}"),
+                          title: Text(mNotes[index].title),
+                          subtitle: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                mNotes[index].desc,
+                                maxLines: 2,
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                              Text(
+                                df.format(
+                                  DateTime.fromMillisecondsSinceEpoch(
+                                    int.parse(mNotes[index].createdAt),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                          trailing: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              IconButton(
+                                onPressed: () async {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (_) {
+                                        return AddNotePage(
+                                          isUpdate: true,
+                                          mId: mNotes[index].id!,
+                                          mTitle: mNotes[index].title,
+                                          mDesc: mNotes[index].desc,
+                                          mCreatedAt: mNotes[index].createdAt,
+                                        );
+                                      },
+                                    ),
+                                  );
+
+                                  /* titleController.text = mNotes[index][DBHelper.columnNoteTitle];
+                                  descController.text = mNotes[index][DBHelper.columnNoteDesc];
+                                  showModalBottomSheet(
+                                      context: context, builder: (_){
+                                        return myBottomSheet(isUpdate: true, mId: mNotes[index][DBHelper.columnNoteId]);
+                                  });*/
+                                },
+                                icon: Icon(Icons.edit),
+                              ),
+                              IconButton(
+                                onPressed: () async {
+                                  /*bool isDeleted = await dbHelper!.deleteNote(
+                                    id: mNotes[index].id!,
+                                  );
+                                  if (isDeleted) {
+                                    getAllNotes();
+                                  }*/
+                                },
+                                icon: Icon(Icons.delete, color: Colors.red),
+                              ),
+                            ],
+                          ),
+                        ),
+
+                        /*Padding(
+                      padding: const EdgeInsets.all(8.0),
+                      child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            mNotes[index].desc,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          Text(
-                            df.format(
-                              DateTime.fromMillisecondsSinceEpoch(
-                                int.parse(mNotes[index].createdAt),
-                              ),
-                            ),
-                          ),
+                          Text(mNotes[index][DBHelper.columnNoteTitle],
+                            style: TextStyle(fontSize: 16),),
+                          Text(mNotes[index][DBHelper.columnNoteDesc],
+                            style: TextStyle(color: Colors.grey),),
                         ],
                       ),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            onPressed: () async {
-                              Navigator.push(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) {
-                                    return AddNotePage(
-                                      isUpdate: true,
-                                      mId: mNotes[index].id!,
-                                      mTitle: mNotes[index].title,
-                                      mDesc: mNotes[index].desc,
-                                    );
-                                  },
-                                ),
-                              );
-
-                              /* titleController.text = mNotes[index][DBHelper.columnNoteTitle];
-                              descController.text = mNotes[index][DBHelper.columnNoteDesc];
-                              showModalBottomSheet(
-                                  context: context, builder: (_){
-                                    return myBottomSheet(isUpdate: true, mId: mNotes[index][DBHelper.columnNoteId]);
-                              });*/
-                            },
-                            icon: Icon(Icons.edit),
-                          ),
-                          IconButton(
-                            onPressed: () async {
-                              bool isDeleted = await dbHelper!.deleteNote(
-                                id: mNotes[index].id!,
-                              );
-                              if (isDeleted) {
-                                getAllNotes();
-                              }
-                            },
-                            icon: Icon(Icons.delete, color: Colors.red),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    /*Padding(
-                  padding: const EdgeInsets.all(8.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(mNotes[index][DBHelper.columnNoteTitle],
-                        style: TextStyle(fontSize: 16),),
-                      Text(mNotes[index][DBHelper.columnNoteDesc],
-                        style: TextStyle(color: Colors.grey),),
-                    ],
+                    ),*/
+                      );
+                    },
                   ),
-                ),*/
-                  );
-                },
-              ),
-            )
-          : Center(child: Text('No Notes Found')),
+                )
+              : Center(child: Text('No Notes Found'));
+        }
+      ),
       floatingActionButton: FloatingActionButton(
         onPressed: () async {
           Navigator.push(
@@ -149,7 +159,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  Widget myBottomSheet({bool isUpdate = false, int mId = 0}) {
+  /*Widget myBottomSheet({bool isUpdate = false, int mId = 0}) {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.all(11),
@@ -222,5 +232,5 @@ class _HomePageState extends State<HomePage> {
         ],
       ),
     );
-  }
+  }*/
 }

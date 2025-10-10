@@ -78,13 +78,10 @@ class DBHelper {
     return mNotes;
   }
   /// update
-  Future<bool> updateNote({required String title, required String desc, required int id}) async{
+  Future<bool> updateNote({required NoteModel updateNote, required int id}) async{
     var db = await initDB();
 
-    int rowsEffected = await db.update(noteTable, {
-      columnNoteTitle : title,
-      columnNoteDesc : desc,
-    }, where: "$columnNoteId = $id");
+    int rowsEffected = await db.update(noteTable, updateNote.toMap(), where: "$columnNoteId = $id");
 
     return rowsEffected>0;
 

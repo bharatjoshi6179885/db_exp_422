@@ -1,4 +1,6 @@
+import 'package:db_exp_422/cubit/note_cubit.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 import 'db_helper.dart';
 import 'note_model.dart';
@@ -9,10 +11,10 @@ class AddNotePage extends StatelessWidget {
 
   bool isUpdate;
   int mId;
-  String mTitle, mDesc;
+  String mTitle, mDesc, mCreatedAt;
   DBHelper? dbHelper;
 
-  AddNotePage({this.isUpdate = false, this.mId = 0, this.mTitle = "", this.mDesc = ""});
+  AddNotePage({this.isUpdate = false, this.mId = 0, this.mTitle = "", this.mDesc = "", this.mCreatedAt = ""});
 
   @override
   Widget build(BuildContext context) {
@@ -68,24 +70,38 @@ class AddNotePage extends StatelessWidget {
                     bool isAddedOrUpdated = false;
 
                     if(isUpdate){
-                      isAddedOrUpdated = await dbHelper!.updateNote(
+                      context.read<NoteCubit>().updateNote(updatedNote: NoteModel(
                         title: titleController.text,
                         desc: descController.text,
+                        createdAt: DateTime.now().millisecondsSinceEpoch.toString(),
+                      ), id: mId);
+                      /*isAddedOrUpdated = await dbHelper!.updateNote(
+                        updateNote: NoteModel(
+                          title: titleController.text,
+                          desc: descController.text,
+                          createdAt: DateTime.now().millisecondsSinceEpoch.toString(),
+                        ),
                         id: mId,
-                      );
+                      );*/
                     } else {
-                      isAddedOrUpdated = await dbHelper!.insertNote(
+                      context.read<NoteCubit>().addNote(mNote: NoteModel(
+                        title: titleController.text,
+                        desc: descController.text,
+                        createdAt: DateTime.now().millisecondsSinceEpoch.toString(),
+                      ));
+                      /*isAddedOrUpdated = await dbHelper!.insertNote(
                         newNote: NoteModel(
                           title: titleController.text,
                           desc: descController.text,
                           createdAt: DateTime.now().millisecondsSinceEpoch.toString(),
                         ),
-                      );
+                      );*/
                     }
+                    Navigator.pop(context);
 
-                    if(isAddedOrUpdated){
+                    /*if(isAddedOrUpdated){
                       Navigator.pop(context);
-                    }
+                    }*/
 
                   },
                   child: Text('Save'),
