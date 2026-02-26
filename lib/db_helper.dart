@@ -53,14 +53,13 @@ class DBHelper {
 
     var db = await initDB();
 
+    /*int rowsEffected = await db.insert(noteTable, {
+      columnNoteTitle : title,
+      columnNoteDesc : desc,
+      columnNoteCreatedAt : DateTime.now().millisecondsSinceEpoch,
+    });*/
+
     int rowsEffected = await db.insert(noteTable, newNote.toMap());
-
-
-    ///{
-    //       columnNoteTitle : title,
-    //       columnNoteDesc : desc,
-    //       columnNoteCreatedAt : DateTime.now().millisecondsSinceEpoch,
-    //     }
     return rowsEffected>0;
   }
   /// fetch
@@ -84,8 +83,8 @@ class DBHelper {
     int rowsEffected = await db.update(noteTable, updateNote.toMap(), where: "$columnNoteId = $id");
 
     return rowsEffected>0;
-
   }
+
   /// delete
   Future<bool> deleteNote({required int id}) async{
     var db = await initDB();
