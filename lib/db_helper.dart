@@ -22,6 +22,7 @@ class DBHelper {
   static const String columnNoteDesc = "n_desc";
   static const String columnNoteCreatedAt = "n_created_at";
 
+
   Future<Database> initDB() async {
     mDb ??= await openDB();
     return mDb!;
