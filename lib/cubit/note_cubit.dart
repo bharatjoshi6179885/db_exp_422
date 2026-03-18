@@ -16,6 +16,9 @@ class NoteCubit extends Cubit<NoteState> {
     }
   }
 
+
+  
+
   fetchInitialNotes() async {
     var allNotes = await dbHelper.fetchAllNotes();
     emit(NoteState(mNotes: allNotes));
